@@ -18,7 +18,7 @@ It is one HTML file, drawn with WebGL 2 and Canvas 2D: no libraries, no build st
 | Turn around, hold to fire backward | `F` |
 | Turbo | hold `B` while flying |
 | Short boost with a roll | `Shift` or `E` |
-| Restart, settings and pause, mute | `R`, `P` or `Esc`, `M` |
+| Restart, settings and pause, mute | `R` twice, `P` or `Esc`, `M` |
 
 Phones get a stick and three buttons: `Fire`, `Turn` and `Boost`. Tap `Boost` to roll, hold it for turbo.
 
@@ -28,7 +28,7 @@ Phones get a stick and three buttons: `Fire`, `Turn` and `Boost`. Tap `Boost` to
 | --- | --- |
 | Graphics | `Low` for phones and older computers, `Medium`, `High`. Phones start on `Low` |
 | Enemies | `Easy`, `Medium`, `Pro`. Stronger enemies give more points |
-| Fire | `Hold`, or `Auto` when a target is ahead |
+| Fire | `Hold`, or `Auto`: fires at targets ahead while you fly |
 | Frame counter | Shows frames per second and the drawing size |
 
 ## Enemies
@@ -45,6 +45,8 @@ Phones get a stick and three buttons: `Fire`, `Turn` and `Boost`. Tap `Boost` to
 
 ## Good to know
 
+- A light blue ring protects the ship for the first seconds of every wave.
+- The picture gets less sharp when the device is too slow and recovers between waves. The settings show the current size.
 - A short boost shakes off every weakening effect.
 - Lasers also stop enemy shots and torpedoes.
 - Flying close past a large asteroid without touching it gives a near miss bonus and energy. Several in a row multiply it.

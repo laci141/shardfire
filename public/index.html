@@ -75,7 +75,7 @@ body.lite .glass-panel { -webkit-backdrop-filter: none; backdrop-filter: none; b
 #menu { align-content: center; justify-items: start; gap: 22px; padding: 24px clamp(20px, 7vw, 120px); }
 h1 { position: relative; margin: 0; font-size: clamp(58px, 11vw, 148px); line-height: .92; font-weight: 700; letter-spacing: -.03em; }
 h1 span { display: block; clip-path: polygon(0 -10%, 100% -10%, 100% 60%, 0 76%); }
-h1::after { content: "Shardfire"; position: absolute; left: .035em; top: .03em; color: var(--ember); clip-path: polygon(0 76%, 100% 60%, 100% 120%, 0 120%); }
+h1::after { content: "Shardfire"; content: "Shardfire" / ""; position: absolute; left: .035em; top: .03em; color: var(--ember); clip-path: polygon(0 76%, 100% 60%, 100% 120%, 0 120%); }
 #menu > p { margin: 0; max-width: 34ch; font-size: 19px; text-shadow: 0 1px 12px #000; }
 .keys { padding: 16px 20px; display: grid; grid-template-columns: auto auto; gap: 8px 18px; margin: 0; }
 .keys dt { font-weight: 600; color: var(--ice); }
@@ -88,6 +88,7 @@ button.go:hover { background: #ff986d; }
 button:focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
 #end, #pause { place-items: center; padding: 20px; background: rgba(3,8,10,.45); }
 .card { width: min(440px, 100%); padding: 28px 30px 30px; }
+.card.glass-panel, body.lite .card.glass-panel { background: linear-gradient(160deg, rgba(20,32,38,.8), rgba(9,17,21,.88)); }
 .card h2 { margin: 0 0 4px; font-size: 44px; line-height: 1.05; }
 .card h2#pauseTitle { font-size: 34px; margin-bottom: 14px; }
 .card p { margin: 0 0 18px; color: var(--ink); }
@@ -108,12 +109,13 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
 @media (min-width: 820px) and (min-height: 561px) {      /* Settings on the left, explanations on the right */
   #pause .card { width: 860px; display: grid; grid-template-columns: 380px 1fr; column-gap: 40px; justify-items: start; }
-  #pause .card > :not(.help) { grid-column: 1; width: 100%; } #pause #resume { width: auto; }
+  #pause .card > :not(.help) { grid-column: 1; width: 100%; } 
   #pause .help { grid-column: 2; grid-row: 2 / span 5; margin: 6px 0 0; gap: 14px 16px; font-size: 15px; align-content: start; }
 }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 button.plain { min-height: 54px; padding: 0 24px; cursor: pointer; color: var(--ink); font: 600 18px var(--font); border-radius: 14px; }
-button.plain:hover { background: rgba(255,255,255,.2); }
+.card button.plain { min-height: 50px; padding: 0 16px; font-size: 16px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); }
+button.plain:hover, .card button.plain:hover { background: rgba(255,255,255,.2); }
 
 /* Touch controls */
 #touch { position: fixed; inset: 0; display: none; pointer-events: none; }
@@ -150,8 +152,8 @@ body.touch .touchKeys { display: grid; }
 }
 @media (max-height: 560px) {
   #pause .card { width: min(720px, 100%); display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; align-items: end; }
-  #pause .card > * { margin: 0; } #pause .help { grid-column: 1 / -1; margin-top: 12px; } #pause .pair small { display: none; } #pause .pair { grid-column: 1 / -1; }
-  .card h2#pauseTitle { font-size: 26px; margin: 0; } #pause #resume { grid-row: 1; grid-column: 2; min-height: 44px; justify-self: end; }
+  #pause .card > * { margin: 0; } #pause h2 { grid-row: 1; grid-column: 1; } #pause .help { grid-column: 1 / -1; margin-top: 12px; } #pause .pair small { display: none; } #pause .pair { grid-column: 1 / -1; }
+  .card h2#pauseTitle { font-size: 26px; margin: 0; } #pause .actions { grid-row: 1; grid-column: 1 / -1; justify-self: end; flex-wrap: nowrap; } #pause .actions button { min-height: 42px; }
   h1 { font-size: 60px; } #menu { gap: 10px; align-content: center; }
   .keys { grid-template-columns: repeat(4, auto); font-size: 14px; padding: 10px 14px; gap: 4px 12px; }
   .card { padding: 16px 24px; } .card h2 { font-size: 32px; } .card p { margin-bottom: 8px; } .card dl { gap: 1px 16px; margin-bottom: 12px; }
@@ -227,6 +229,7 @@ body.touch .touchKeys { display: grid; }
     <dt>R / P / M</dt><dd>Restart / pause / mute</dd>
   </dl>
   <div class="actions"><button class="go" id="start">Launch</button><button class="plain glass-panel" id="openSettings">Settings</button></div>
+  <p id="best" hidden></p>
   <p class="credit">Background: Orion Nebula. Image: NASA, STScI, Caltech/IPAC. Image processing: J. DePasquale, A. Pagan, D. Fadda (STScI), R. Hurt (Caltech/IPAC), M. Rizzo (NASA-GSFC).</p>
 </div>
 
@@ -235,13 +238,14 @@ body.touch .touchKeys { display: grid; }
     <fieldset class="row"><legend>Graphics</legend><div class="pick" data-setting="graphics"><button type="button" data-value="low">Low</button><button type="button" data-value="medium">Medium</button><button type="button" data-value="high">High</button></div><small id="graphicsNote"></small></fieldset>
     <fieldset class="row"><legend>Enemies</legend><div class="pick" data-setting="level"><button type="button" data-value="easy">Easy</button><button type="button" data-value="medium">Medium</button><button type="button" data-value="pro">Pro</button></div><small id="levelNote"></small></fieldset>
     <div class="pair"><fieldset class="row"><legend>Fire</legend><div class="pick" data-setting="fire"><button type="button" data-value="manual">Hold</button><button type="button" data-value="auto">Auto</button></div><small id="fireNote"></small></fieldset><fieldset class="row"><legend>Frame counter</legend><div class="pick" data-setting="fps"><button type="button" data-value="off">Off</button><button type="button" data-value="on">On</button></div><small id="fpsNote"></small></fieldset></div>
-    <button class="go" id="resume">Resume</button>
+    <div class="actions"><button class="go" id="resume">Resume</button><button class="plain" id="restart">Restart</button><button class="plain" id="toMenu">Main menu</button></div>
     <dl class="help">
       <dt style="color:#9fe4ff">Slowed</dt><dd>Hit by a Warden. You fly slower and turbo is off for about 2 seconds.</dd>
       <dt style="color:#d6f24a">Corroded</dt><dd>Hit by a Viper. Hits hurt 40% more for about 4 seconds.</dd>
       <dt style="color:#6dff8f">Drained</dt><dd>A Leech beam is pulling out your energy and shield.</dd>
       <dt style="color:#ffb08a">Boost</dt><dd>Shakes off all three. It costs 24 energy.</dd>
       <dt style="color:#ff8a80">Dreadnought</dt><dd>The boss in wave 6. The red bar is its remaining life.</dd>
+      <dt style="color:#a8f0ff">Near miss</dt><dd>Fly close past a large rock without touching it for points and energy.</dd>
     </dl>
   </div>
 </div>
@@ -249,7 +253,7 @@ body.touch .touchKeys { display: grid; }
 <div id="end" class="screen" hidden>
   <div class="card glass-panel">
     <h2 id="endTitle"></h2><p id="endText"></p><dl id="endStats"></dl>
-    <button class="go" id="again">Play again</button>
+    <div class="actions"><button class="go" id="again">Play again</button><button class="plain" id="endMenu">Main menu</button></div>
   </div>
 </div>
 
@@ -484,14 +488,15 @@ const touch = { active: false, x: 0, y: 0, fire: false, boost: false, flip: fals
 const diagonal = { x: 0, y: 0, time: -1 };
 const mouse = { fire: false, x: 0, y: 0 };
 // moveX/moveY: wanted flight direction on screen. heading: where the nose should point, or null.
-const input = { moveX: 0, moveY: 0, heading: null, fire: false, boost: false, turbo: false, flip: false };
+const input = { moveX: 0, moveY: 0, heading: null, fire: false, boost: false, turbo: false, flip: false, activeAt: -9 };
 
 function readInput() {
   const held = (...codes) => codes.some(code => keys.has(code)) ? 1 : 0;
   const right = held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft'), down = held('KeyS', 'ArrowDown') - held('KeyW', 'ArrowUp');
   Object.assign(input, { moveX: 0, moveY: 0, heading: null });
+  if (keys.size || mouse.fire || touch.active || touch.fire || touch.boost || touch.flip) input.activeAt = world.time;   // Auto fire rests without a pilot
   input.turbo = Boolean(held('KeyB') || touch.boost);
-  input.fire = Boolean(held('Space', 'KeyJ') || touch.fire || mouse.fire || (settings.fire === 'auto' && targetAhead(world.player)));
+  input.fire = Boolean(held('Space', 'KeyJ') || touch.fire || mouse.fire || (settings.fire === 'auto' && world.time - input.activeAt < 3 && targetAhead(world.player)));
   input.flip = Boolean(held('KeyF') || touch.flip);
   input.boost = Boolean(held('ShiftLeft', 'ShiftRight', 'KeyE') || touch.boost);
   let x = right, y = down;
@@ -539,12 +544,22 @@ function resetWorld(seed) {
 }
 
 function newGame(seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0) {
-  diagonal.time = -1;
+  diagonal.time = -1; input.activeAt = -9;
   resetWorld(seed);
   for (let i = 0; i < 9; i++) spawnRock(rand(420, 1100));
   world.mode = 'play';
   world.paused = false;
   startWave(1);
+  world.player.safe = 3.5;
+  syncScreens();
+}
+
+// Back to the start screen, with a few rocks drifting behind it
+function openMenu() {
+  releaseControls();
+  resetWorld(5);
+  for (let i = 0; i < 7; i++) spawnRock(rand(260, 700));
+  Object.assign(world, { mode: 'menu', paused: false });
   syncScreens();
 }
 
@@ -552,8 +567,10 @@ function startWave(number) {
   world.wave = number;
   world.queue = WAVES[number - 1].ships.slice();
   world.spawnDelay = 2;
+  world.player.safe = Math.max(world.player.safe, 2);
+  raiseQuality();
   const final = number === WAVES.length;
-  showBanner(final ? 'Final wave' : 'Wave ' + number, final ? 'Dreadnought inbound' : world.queue.length + ' hostiles inbound' + (number === 1 && !document.body.classList.contains('touch') ? '. Hold Space to fire in series' : ''));
+  showBanner(final ? 'Final wave' : 'Wave ' + number, final ? 'Dreadnought inbound' : world.queue.length + ' hostiles inbound' + (number === 1 && !document.body.classList.contains('touch') ? (settings.fire === 'auto' ? '. Auto fire is on, just fly' : '. Hold Space to fire in series') : ''));
   audio.play('wave');
 }
 
@@ -949,7 +966,7 @@ function stepEnemy(e, dt) {
 function drain(e, dist, dt) {
   const p = world.player, k = LEVELS[settings.level], reach = BEAM_RANGE + (e.beam > 0 ? 60 : 0);
   e.beamRest = Math.max(0, e.beamRest - dt);
-  const holds = !p.dead && world.endDelay < 0 && dist < reach && e.beamRest <= 0 && p.boostTime <= 0 && e.beamTime < 3.2;
+  const holds = !p.dead && p.safe <= 0.3 && world.endDelay < 0 && dist < reach && e.beamRest <= 0 && p.boostTime <= 0 && e.beamTime < 3.2;
   if (!holds) {
     if (e.beam > 0) { e.beamRest = 2.4 * k.cooldown; e.beamTime = 0; }
     e.beam = 0;
@@ -994,7 +1011,7 @@ function stepRocks(dt) {
     if (o.size === 3 && !o.flown && !p.dead && world.mode === 'play') {
       const gap = dist - o.r - p.r;
       o.nearest = Math.min(o.nearest, gap);
-      if (gap < NEAR_GAP && Math.hypot(o.vx - p.vx, o.vy - p.vy) > 150) o.armed = true;
+      if (gap < NEAR_GAP && Math.hypot(p.vx, p.vy) > 150 && Math.hypot(o.vx - p.vx, o.vy - p.vy) > 150) o.armed = true;
       if (o.armed && gap > o.nearest + 30) {
         o.flown = true;
         world.chain = world.chainTime > 0 ? Math.min(world.chain + 1, 5) : 1;
@@ -1042,6 +1059,7 @@ function hullParts(e) {
 
 function stepCollisions() {
   const p = world.player;
+  const flying = Math.hypot(p.vx, p.vy) > 100;        // A drifting ship earns nothing from crashes
   const hit = (a, b, extra = 0) => { const dx = a.x - b.x, dy = a.y - b.y, r = a.r + b.r + extra; return dx * dx + dy * dy < r * r; };
 
   for (const s of world.shots) {
@@ -1092,14 +1110,14 @@ function stepCollisions() {
           const nx = (o.x - p.x) / (o.r + p.r), ny = (o.y - p.y) / (o.r + p.r);
           hurtPlayer(ROCKS[o.size].hurt * clamp(closing / 380, 0.5, 1.5), p.x + nx * p.r, p.y + ny * p.r);
           p.safe = Math.max(p.safe, 0.3);
-          hurtRock(o, 3, true, Math.atan2(ny, nx));
+          hurtRock(o, 3, flying, Math.atan2(ny, nx));
         }
       }
     }
     for (const e of world.enemies) {
       if (e.dead) continue;
       const closing = bounce(e, o, e.r ** 2 * 1.5, mass, 0.4);
-      if (closing > 90 && e.bump <= 0) { e.bump = 0.5; hurtRock(o, 3, false, 0); hurtEnemy(e, 1, false); }
+      if (closing > 90 && e.bump <= 0) { e.bump = 0.5; hurtRock(o, 3, false, 0); if (e.hp > 1) hurtEnemy(e, 1, false); }
     }
   }
   if (!p.dead) for (const e of world.enemies) {
@@ -1112,7 +1130,7 @@ function stepCollisions() {
     if (closing > 25 && p.safe <= 0) {
       hurtPlayer(16 * clamp(closing / 260, 0.6, 1.5), (p.x + touched.x) / 2, (p.y + touched.y) / 2);
       p.safe = 0.3;
-      hurtEnemy(e, 3, true);
+      if (flying || e.hp > 3) hurtEnemy(e, 3, flying);
       if (p.dead) break;
     }
   }
@@ -2053,6 +2071,13 @@ function render(alpha, now, frameDt) {
   if (!p.dead) {
     const x = lx(p), y = ly(p);
     if (!solid || !models3d.ships.player) drawPlayer(p, x, y, la(p));
+    if (p.safe > 0.31) {                // Protection at the start of a wave; it blinks before it ends
+      const power = p.safe < 1 ? 0.45 + 0.55 * Math.sin(now * 22) ** 2 : 1;
+      ctx.globalCompositeOperation = 'lighter'; drawGlow('ice', x, y, 140, 0.22 * power);
+      ctx.globalAlpha = 0.75 * power; ctx.strokeStyle = '#a8f0ff'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(x, y, 97, 0, TAU); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    }
     if (p.slowed > 0) {                 // Ice blue rings hold the ship back
       ctx.strokeStyle = '#9fe4ff'; ctx.lineWidth = 2.5; ctx.globalAlpha = Math.min(1, p.slowed * 2) * 0.8;
       for (const k of [0, 1.05, 2.1]) { ctx.beginPath(); ctx.ellipse(x, y, 86, 30, now * 1.4 + k, 0, TAU); ctx.stroke(); }
@@ -2139,7 +2164,7 @@ function updateHud() {
   if (boss) bossBar.style.transform = `scaleX(${boss.hp / boss.def.hp})`;
 }
 
-let bannerTimer = 0;
+let bannerTimer = 0, restartAsked = -1e9;
 function showBanner(title, detail) {
   const small = document.createElement('small');
   small.textContent = detail;
@@ -2151,22 +2176,23 @@ function showBanner(title, detail) {
 
 let settingsOpen = false;       // Settings opened from the start screen
 const NOTES = {
-  graphics: { low: 'For phones and older computers', medium: 'Moving lights, sharper picture', high: 'Full resolution and all lights' },
-  level: { easy: 'The original strength', medium: 'Slightly stronger, score x1.25', pro: 'Stronger and more accurate, score x1.6' },
-  fire: { manual: 'Fires while held', auto: 'Fires at targets ahead' },
+  graphics: { low: 'For phones', medium: 'Moving lights, sharper picture', high: 'All lights, sharpest picture' },
+  level: { easy: 'Normal strength, score x1', medium: 'About 10% stronger, score x1.25', pro: 'About 25% stronger, better aim, score x1.6' },
+  fire: { manual: 'Fires while held', auto: 'Fires while you fly' },
   fps: { off: 'Hidden', on: 'Pictures per second' },
 };
 
 function applySetting(name, value) {
   if (settings[name] === value) return;
   settings[name] = value; store.set(name, value);
-  if (name === 'graphics') { view.quality = 1; slowTime = 0; warmup = 2; resize(); models3d.restart(); }
+  if (name === 'graphics') { view.quality = 1; slowTime = smoothTime = 0; patience = 12; warmup = 2; resize(); models3d.restart(); }
   showSettings();
 }
 
 function showSettings() {
   for (const button of document.querySelectorAll('[data-setting] button')) button.setAttribute('aria-pressed', settings[button.parentElement.dataset.setting] === button.dataset.value);
   for (const name in NOTES) $(name + 'Note').textContent = NOTES[name][settings[name]];
+  $('graphicsNote').textContent += `. Now ${canvas.width} x ${canvas.height}` + (view.quality < 1 ? ', lowered to stay smooth' : '');
   $('fps').hidden = settings.fps !== 'on';
   document.body.classList.toggle('lite', settings.graphics === 'low');
 }
@@ -2178,8 +2204,13 @@ function syncScreens() {
   if (playing) settingsOpen = false;
   $('pause').hidden = !(playing && world.paused) && !settingsOpen;
   $('pauseTitle').textContent = playing ? 'Paused' : 'Settings'; $('resume').textContent = playing ? 'Resume' : 'Done';
+  $('restart').hidden = $('toMenu').hidden = !playing;
+  const best = Number(store.get('best')) || 0;
+  $('best').hidden = !best; $('best').textContent = 'Best score ' + best.toLocaleString('en-US');
+  if (settingsOpen || world.paused) showSettings();
   $('hud').hidden = world.mode === 'menu';
   $('status').hidden = $('wave').hidden = $('pauseBtn').hidden = $('banner').hidden = !playing;
+  $('banner').hidden = !playing || world.paused;
   if (!playing) $('boss').hidden = true;
   $('score').hidden = !playing;
   document.body.classList.toggle('playing', playing && !world.paused);
@@ -2230,7 +2261,10 @@ addEventListener('keydown', e => {
   if (GAME_KEYS.has(code) && active) {
     keys.add(code); e.preventDefault(); return; }
   if (e.repeat) return;
-  if (code === 'KeyR' && world.mode !== 'menu') newGame();
+  if (code === 'KeyR' && world.mode !== 'menu') {        // A running game needs a second press, so a slip does not end it
+    if (world.mode === 'over' || world.score === 0 || performance.now() - restartAsked < 2000) { restartAsked = -1e9; newGame(); }
+    else { restartAsked = performance.now(); showBanner('Restart?', 'Press R again'); }
+  }
   else if (code === 'KeyM') setMuted(!audio.muted);
   else if (code === 'KeyP' || code === 'Escape') { if (settingsOpen) { settingsOpen = false; syncScreens(); } else setPaused(!world.paused); }
   else if (code === 'Enter' && !e.target.closest('button')) {
@@ -2265,6 +2299,9 @@ addEventListener('contextmenu', e => { if (document.body.classList.contains('tou
 
 $('start').addEventListener('click', () => newGame());
 $('again').addEventListener('click', () => newGame());
+$('restart').addEventListener('click', () => newGame());
+$('toMenu').addEventListener('click', openMenu);
+$('endMenu').addEventListener('click', openMenu);
 $('resume').addEventListener('click', () => { if (settingsOpen) { settingsOpen = false; syncScreens(); } else setPaused(false); });
 $('openSettings').addEventListener('click', () => { settingsOpen = true; syncScreens(); });
 $('pause').addEventListener('click', e => { const b = e.target.closest('[data-value]'); if (b) applySetting(b.parentElement.dataset.setting, b.dataset.value); });
@@ -2295,12 +2332,13 @@ for (const [id, name] of [['tFire', 'fire'], ['tBoost', 'boost'], ['tFlip', 'fli
 /* ------------------------------------------------------------------ *
  * Main loop: fixed steps, interpolated drawing
  * ------------------------------------------------------------------ */
-let previous = performance.now(), accumulator = 0, visualTime = 0, slowTime = 0, warmup = 1.5;
+let previous = performance.now(), accumulator = 0, visualTime = 0, slowTime = 0, smoothTime = 0, patience = 12, warmup = 1.5;
 
 // Lowers the drawing resolution when the machine cannot hold about 40 frames per second
 function watchFrameRate(seconds) {
   if (warmup > 0) { warmup -= seconds; return; }
   if (seconds > 0.25) return;                 // A background tab, not a slow machine
+  smoothTime = seconds < 0.02 ? smoothTime + seconds : Math.max(0, smoothTime - seconds * 4);
   slowTime = Math.max(0, slowTime + (seconds > 0.026 ? seconds : -seconds * 2));
   if (slowTime < 1.2) return;
   if (view.quality < 0.5) {                   // Still slow at the lowest resolution: fall back to flat pictures
@@ -2308,7 +2346,14 @@ function watchFrameRate(seconds) {
     models3d.ready = false; view.quality = 1; slowTime = 0; warmup = 1; resize();
     return;
   }
-  view.quality *= 0.75; slowTime = 0; warmup = 1;
+  view.quality *= 0.75; slowTime = smoothTime = 0; warmup = 1; patience *= 1.8;
+  resize();
+}
+
+// Between waves a lowered resolution goes up one step again, if the game has run smoothly for a while
+function raiseQuality() {
+  if (view.quality >= 1 || smoothTime < patience) return;
+  view.quality = Math.min(1, view.quality / 0.75); smoothTime = slowTime = 0; warmup = 1;
   resize();
 }
 
@@ -2346,10 +2391,8 @@ if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch'
 resize();
 models3d.start();
 addEventListener('DOMContentLoaded', loadAssets);
-resetWorld(5);
-for (let i = 0; i < 7; i++) spawnRock(rand(260, 700));
 showSettings();
-syncScreens();
+openMenu();
 requestAnimationFrame(frame);
 
 // Small console hook for replaying seeds and automated checks
