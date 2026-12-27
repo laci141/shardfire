@@ -47,8 +47,8 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 .track i { display: block; height: 100%; background: var(--c); transform-origin: 0 50%; }
 .low .track { animation: pulse .5s infinite alternate; }
 @keyframes pulse { to { background: rgba(255,70,40,.6); } }
-#effects { position: absolute; left: 16px; top: 88px; display: flex; flex-wrap: wrap; gap: 5px; max-width: 230px; }
-#effects span { padding: 3px 9px; border-radius: 9px; font-size: 12.5px; font-weight: 600; color: #071012; background: var(--c); }
+#effects { position: absolute; left: 16px; top: 88px; display: grid; justify-items: start; gap: 5px; }
+#effects span { padding: 2px 10px; border-radius: 9px; font-size: 12.5px; font-weight: 600; color: var(--c); background: rgba(8,16,20,.32); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); text-shadow: 0 1px 3px #000; }
 #fps { position: absolute; left: 18px; bottom: 12px; font-size: 13px; text-shadow: 0 1px 3px #000; }
 #wave { position: absolute; right: 16px; top: 72px; padding: 8px 18px; text-align: center; font-size: 15px; line-height: 1.3; }
 #wave b { display: block; font-size: 20px; font-weight: 600; }
@@ -59,8 +59,8 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 .icon:hover { background: rgba(255,255,255,.2); }
 #mute .off, #mute[aria-pressed=true] .on { display: none; }
 #mute[aria-pressed=true] .off { display: inline; }
-#boss { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); width: min(520px, 70vw); padding: 10px 18px 14px; font-size: 15px; }
-#boss .track { margin-top: 6px; }
+#boss { position: absolute; right: 16px; top: 146px; width: 190px; padding: 7px 14px 11px; font-size: 14px; border-radius: 15px; }
+#boss .track { margin-top: 5px; height: 7px; }
 #banner {
   position: absolute; left: 0; right: 0; bottom: 14%; text-align: center; opacity: 0; transition: opacity .35s;
   font-size: clamp(26px, 3.4vw, 42px); font-weight: 700; line-height: 1.1; text-shadow: 0 2px 24px #000;
@@ -103,7 +103,14 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
 .pick button:hover { background: rgba(255,255,255,.1); }
 .pick button[aria-pressed=true] { background: var(--ice); color: #06181d; }
 .row small { font-size: 13.5px; color: var(--dim); min-height: 1.4em; }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.card dl.help { grid-template-columns: auto 1fr; gap: 5px 14px; margin: 18px 0 0; font-size: 14px; line-height: 1.35; }
+.card .help dt { font-weight: 600; } .card .help dd { text-align: left; font-weight: 400; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+@media (min-width: 820px) and (min-height: 561px) {      /* Settings on the left, explanations on the right */
+  #pause .card { width: 860px; display: grid; grid-template-columns: 380px 1fr; column-gap: 40px; justify-items: start; }
+  #pause .card > :not(.help) { grid-column: 1; width: 100%; } #pause #resume { width: auto; }
+  #pause .help { grid-column: 2; grid-row: 2 / span 5; margin: 6px 0 0; gap: 14px 16px; font-size: 15px; align-content: start; }
+}
 .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 button.plain { min-height: 54px; padding: 0 24px; cursor: pointer; color: var(--ink); font: 600 18px var(--font); border-radius: 14px; }
 button.plain:hover { background: rgba(255,255,255,.2); }
@@ -121,7 +128,6 @@ body.touch.playing #touch { display: block; }
 #tBoost { right: 126px; bottom: 118px; width: 76px; height: 76px; }
 body.playing canvas { cursor: crosshair; }
 body.touch #banner { bottom: auto; top: 25%; }
-body.touch #boss { bottom: auto; top: 172px; }
 .touchKeys, body.touch .deskKeys { display: none; }
 body.touch .touchKeys { display: grid; }
 #menu .credit { max-width: 62ch; font-size: 13px; color: #c3cfcd; }
@@ -130,13 +136,13 @@ body.touch .touchKeys { display: grid; }
   .glass-panel { border-radius: 16px; -webkit-backdrop-filter: blur(11px); backdrop-filter: blur(11px); box-shadow: 0 12px 32px -14px rgba(0,0,0,.7); }
   #status { left: 10px; top: 10px; width: 126px; padding: 7px 8px; }
   .meter { grid-template-columns: 35px 1fr 18px; gap: 4px; font-size: 10px; }
-  #effects { left: 10px; top: 138px; max-width: 160px; }
+  #effects { left: 10px; top: 78px; }
   #right { right: 10px; top: 10px; flex-wrap: wrap; justify-content: flex-end; width: 112px; }
   #score { width: 100%; height: 38px; font-size: 22px; padding: 0 8px; }
   .icon { width: 44px; height: 44px; padding: 11px; }
   #wave { top: 108px; right: 10px; padding: 4px 11px; font-size: 13px; }
   #wave b { font-size: 15px; }
-  body.touch #boss { left: 10px; top: 80px; transform: none; width: calc(100vw - 148px); padding: 6px 10px 9px; font-size: 13px; }
+  #boss { right: 10px; top: 161px; width: 136px; padding: 5px 11px 9px; font-size: 13px; }
   #menu { align-content: end; gap: 16px; padding-bottom: 34px; }
   #menu > p { font-size: 17px; }
   #menu .credit { font-size: 13px; }
@@ -144,8 +150,8 @@ body.touch .touchKeys { display: grid; }
 }
 @media (max-height: 560px) {
   #pause .card { width: min(720px, 100%); display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; align-items: end; }
-  #pause .card > * { margin: 0; } #pause h2, #pause .pair { grid-column: 1 / -1; }
-  .card h2#pauseTitle { font-size: 26px; margin: 0; } #pause #resume { min-height: 46px; justify-self: start; }
+  #pause .card > * { margin: 0; } #pause .help { grid-column: 1 / -1; margin-top: 12px; } #pause .pair small { display: none; } #pause .pair { grid-column: 1 / -1; }
+  .card h2#pauseTitle { font-size: 26px; margin: 0; } #pause #resume { grid-row: 1; grid-column: 2; min-height: 44px; justify-self: end; }
   h1 { font-size: 60px; } #menu { gap: 10px; align-content: center; }
   .keys { grid-template-columns: repeat(4, auto); font-size: 14px; padding: 10px 14px; gap: 4px 12px; }
   .card { padding: 16px 24px; } .card h2 { font-size: 32px; } .card p { margin-bottom: 8px; } .card dl { gap: 1px 16px; margin-bottom: 12px; }
@@ -159,10 +165,10 @@ body.touch .touchKeys { display: grid; }
   .icon { width: 44px; height: 40px; padding: 9px 11px; border-radius: 13px; }
   #wave { right: 10px; top: 56px; padding: 3px 11px; font-size: 13px; border-radius: 11px; }
   #wave b { display: inline; margin-right: 8px; font-size: 13px; }
-  #boss, body.touch #boss { left: 146px; right: 222px; top: 10px; bottom: auto; width: auto; max-width: 420px; transform: none; padding: 5px 11px 9px; font-size: 13px; }
-  #boss .track { margin-top: 3px; height: 7px; }
-  #effects { left: 10px; top: 77px; max-width: 240px; }
-  #effects span { font-size: 11.5px; padding: 2px 8px; }
+  #boss { right: 10px; top: 88px; width: 186px; padding: 2px 11px; font-size: 12.5px; border-radius: 11px; display: flex; align-items: center; gap: 8px; }
+  #boss .track { flex: 1; margin: 0; height: 6px; }
+  #effects { left: 10px; top: 76px; gap: 4px; }
+  #effects span { font-size: 11.5px; padding: 1px 8px; }
   #banner, body.touch #banner { left: 200px; right: 200px; top: 92px; bottom: auto; font-size: 25px; }
   #banner small { font-size: 14px; margin-top: 2px; }
   #fps { left: 14px; bottom: 2px; font-size: 11px; }
@@ -228,8 +234,15 @@ body.touch .touchKeys { display: grid; }
   <div class="card glass-panel"><h2 id="pauseTitle">Paused</h2>
     <fieldset class="row"><legend>Graphics</legend><div class="pick" data-setting="graphics"><button type="button" data-value="low">Low</button><button type="button" data-value="medium">Medium</button><button type="button" data-value="high">High</button></div><small id="graphicsNote"></small></fieldset>
     <fieldset class="row"><legend>Enemies</legend><div class="pick" data-setting="level"><button type="button" data-value="easy">Easy</button><button type="button" data-value="medium">Medium</button><button type="button" data-value="pro">Pro</button></div><small id="levelNote"></small></fieldset>
-    <div class="pair"><fieldset class="row"><legend>Fire</legend><div class="pick" data-setting="fire"><button type="button" data-value="manual">Hold</button><button type="button" data-value="auto">Auto</button></div></fieldset><fieldset class="row"><legend>Frame counter</legend><div class="pick" data-setting="fps"><button type="button" data-value="off">Off</button><button type="button" data-value="on">On</button></div></fieldset></div>
+    <div class="pair"><fieldset class="row"><legend>Fire</legend><div class="pick" data-setting="fire"><button type="button" data-value="manual">Hold</button><button type="button" data-value="auto">Auto</button></div><small id="fireNote"></small></fieldset><fieldset class="row"><legend>Frame counter</legend><div class="pick" data-setting="fps"><button type="button" data-value="off">Off</button><button type="button" data-value="on">On</button></div><small id="fpsNote"></small></fieldset></div>
     <button class="go" id="resume">Resume</button>
+    <dl class="help">
+      <dt style="color:#9fe4ff">Slowed</dt><dd>Hit by a Warden. You fly slower and turbo is off for about 2 seconds.</dd>
+      <dt style="color:#d6f24a">Corroded</dt><dd>Hit by a Viper. Hits hurt 40% more for about 4 seconds.</dd>
+      <dt style="color:#6dff8f">Drained</dt><dd>A Leech beam is pulling out your energy and shield.</dd>
+      <dt style="color:#ffb08a">Boost</dt><dd>Shakes off all three. It costs 24 energy.</dd>
+      <dt style="color:#ff8a80">Dreadnought</dt><dd>The boss in wave 6. The red bar is its remaining life.</dd>
+    </dl>
   </div>
 </div>
 
@@ -2140,6 +2153,8 @@ let settingsOpen = false;       // Settings opened from the start screen
 const NOTES = {
   graphics: { low: 'For phones and older computers', medium: 'Moving lights, sharper picture', high: 'Full resolution and all lights' },
   level: { easy: 'The original strength', medium: 'Slightly stronger, score x1.25', pro: 'Stronger and more accurate, score x1.6' },
+  fire: { manual: 'Fires while held', auto: 'Fires at targets ahead' },
+  fps: { off: 'Hidden', on: 'Pictures per second' },
 };
 
 function applySetting(name, value) {
