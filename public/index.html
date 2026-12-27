@@ -98,6 +98,15 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
 .card dl .big { font-size: 28px; color: var(--ink); line-height: 1.2; }
 
 .row { display: grid; gap: 6px; margin: 0 0 16px; border: 0; padding: 0; }
+.row label { font-size: 14px; color: var(--dim); }
+.row output { color: var(--ink); font-weight: 600; margin-left: 4px; }
+#volume { -webkit-appearance: none; appearance: none; width: 100%; height: 50px; margin: 0; background: none; cursor: pointer; touch-action: none; }
+#volume::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--ice) var(--at, 100%), rgba(255,255,255,.2) var(--at, 100%)); }
+#volume::-moz-range-track { height: 8px; border-radius: 4px; background: rgba(255,255,255,.2); }
+#volume::-moz-range-progress { height: 8px; border-radius: 4px; background: var(--ice); }
+#volume::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -9px; border: 0; border-radius: 50%; background: #fff; }
+#volume::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: #fff; }
+#volume:focus-visible { outline: 3px solid #fff; outline-offset: -8px; border-radius: 12px; }
 .row legend { padding: 0; margin-bottom: 6px; font-size: 14px; color: var(--dim); }
 .pick { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; border-radius: 13px; background: rgba(0,0,0,.4); }
 .pick button { min-height: 44px; border: 0; border-radius: 10px; cursor: pointer; background: none; color: var(--ink); font: 600 16px var(--font); }
@@ -110,7 +119,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
 @media (min-width: 820px) and (min-height: 561px) {      /* Settings on the left, explanations on the right */
   #pause .card { width: 860px; display: grid; grid-template-columns: 380px 1fr; column-gap: 40px; justify-items: start; }
   #pause .card > :not(.help) { grid-column: 1; width: 100%; } 
-  #pause .help { grid-column: 2; grid-row: 2 / span 5; margin: 6px 0 0; gap: 14px 16px; font-size: 15px; align-content: start; }
+  #pause .help { grid-column: 2; grid-row: 2 / span 6; margin: 6px 0 0; gap: 14px 16px; font-size: 15px; align-content: start; }
 }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 button.plain { min-height: 54px; padding: 0 24px; cursor: pointer; color: var(--ink); font: 600 18px var(--font); border-radius: 14px; }
@@ -228,7 +237,7 @@ body.touch .touchKeys { display: grid; }
     <dt>Shift or E</dt><dd>Short boost with a roll</dd>
     <dt>R / P / M</dt><dd>Restart / pause / mute</dd>
   </dl>
-  <div class="actions"><button class="go" id="start">Launch</button><button class="plain glass-panel" id="openSettings">Settings</button></div>
+  <div class="actions"><button class="go" id="start">Launch</button><button class="plain glass-panel" id="openSettings">Settings</button><button class="plain glass-panel" id="menuFull">Full screen</button></div>
   <p id="best" hidden></p>
   <p class="credit">Background: Orion Nebula. Image: NASA, STScI, Caltech/IPAC. Image processing: J. DePasquale, A. Pagan, D. Fadda (STScI), R. Hurt (Caltech/IPAC), M. Rizzo (NASA-GSFC).</p>
 </div>
@@ -238,6 +247,7 @@ body.touch .touchKeys { display: grid; }
     <fieldset class="row"><legend>Graphics</legend><div class="pick" data-setting="graphics"><button type="button" data-value="low">Low</button><button type="button" data-value="medium">Medium</button><button type="button" data-value="high">High</button></div><small id="graphicsNote"></small></fieldset>
     <fieldset class="row"><legend>Enemies</legend><div class="pick" data-setting="level"><button type="button" data-value="easy">Easy</button><button type="button" data-value="medium">Medium</button><button type="button" data-value="pro">Pro</button></div><small id="levelNote"></small></fieldset>
     <div class="pair"><fieldset class="row"><legend>Fire</legend><div class="pick" data-setting="fire"><button type="button" data-value="manual">Hold</button><button type="button" data-value="auto">Auto</button></div><small id="fireNote"></small></fieldset><fieldset class="row"><legend>Frame counter</legend><div class="pick" data-setting="fps"><button type="button" data-value="off">Off</button><button type="button" data-value="on">On</button></div><small id="fpsNote"></small></fieldset></div>
+    <div class="pair"><div class="row"><label for="volume">Volume <output id="volumeValue"></output></label><input type="range" id="volume" min="0" max="100" step="5"></div><fieldset class="row" id="fullRow"><legend>Full screen</legend><div class="pick" id="full"><button type="button" data-full="off">Off</button><button type="button" data-full="on">On</button></div></fieldset></div>
     <div class="actions"><button class="go" id="resume">Resume</button><button class="plain" id="restart">Restart</button><button class="plain" id="toMenu">Main menu</button></div>
     <dl class="help">
       <dt style="color:#9fe4ff">Slowed</dt><dd>Hit by a Warden. You fly slower and turbo is off for about 2 seconds.</dd>
@@ -373,7 +383,8 @@ for (const name in CHOICES) { const saved = store.get(name); if (CHOICES[name].i
  * Procedural audio
  * ------------------------------------------------------------------ */
 const audio = {
-  ctx: null, master: null, noise: null, hum: null, muted: false, last: {},
+  ctx: null, master: null, noise: null, hum: null, muted: false, volume: 1, last: {},
+  level() { return this.muted ? 0 : 0.6 * this.volume ** 1.6; },     // The curve makes the slider feel even to the ear
 
   unlock() {
     if (!this.ctx) {
@@ -383,7 +394,7 @@ const audio = {
       const c = this.ctx;
       const limiter = c.createDynamicsCompressor();
       this.master = c.createGain();
-      this.master.gain.value = this.muted ? 0 : 0.6;
+      this.master.gain.value = this.level();
       this.master.connect(limiter).connect(c.destination);
       this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
       const data = this.noise.getChannelData(0);
@@ -414,10 +425,8 @@ const audio = {
     this.hum.tone.frequency.setTargetAtTime(boosting ? 88 : 46 + level * 14, t, 0.1);
   },
 
-  setMuted(muted) {
-    this.muted = muted;
-    if (this.master) this.master.gain.setTargetAtTime(muted ? 0 : 0.6, this.ctx.currentTime, 0.02);
-  },
+  setMuted(muted) { this.muted = muted; this.applyLevel(); },
+  applyLevel() { if (this.master) this.master.gain.setTargetAtTime(this.level(), this.ctx.currentTime, 0.02); },
 
   output(pan, volume, length) {
     const c = this.ctx, g = c.createGain(), t = c.currentTime;
@@ -2239,9 +2248,42 @@ function setPaused(paused) {
 }
 
 function setMuted(muted) {
+  if (!muted && audio.volume === 0) audio.volume = 0.5;
   audio.setMuted(muted);
-  $('mute').setAttribute('aria-pressed', muted);
-  store.set('muted', muted ? '1' : '0');
+  showSound();
+}
+
+function setVolume(percent) {
+  audio.volume = clamp(percent, 0, 100) / 100;
+  audio.setMuted(audio.volume === 0);
+  showSound();
+}
+
+function showSound() {
+  const percent = audio.muted ? 0 : Math.round(audio.volume * 100);
+  $('mute').setAttribute('aria-pressed', audio.muted);
+  $('volume').value = percent; $('volume').style.setProperty('--at', percent + '%');
+  $('volumeValue').textContent = percent ? percent + '%' : 'Off';
+  store.set('muted', audio.muted ? '1' : '0'); store.set('volume', Math.round(audio.volume * 100));
+}
+
+// Full screen. iPhones do not offer it to web pages, so the buttons stay hidden there.
+const page = document.documentElement;
+const fullElement = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+const canFull = Boolean((document.fullscreenEnabled || document.webkitFullscreenEnabled) && (page.requestFullscreen || page.webkitRequestFullscreen));
+
+function setFull(on) {
+  if (!canFull || on === Boolean(fullElement())) return;
+  const call = on ? page.requestFullscreen || page.webkitRequestFullscreen : document.exitFullscreen || document.webkitExitFullscreen;
+  const answer = call.call(on ? page : document, on ? { navigationUI: 'hide' } : undefined);
+  if (answer && answer.catch) answer.catch(err => console.warn('Full screen was refused:', err));
+}
+
+function showFull() {
+  const on = Boolean(fullElement());
+  $('fullRow').hidden = $('menuFull').hidden = !canFull;
+  for (const button of $('full').children) button.setAttribute('aria-pressed', on === (button.dataset.full === 'on'));
+  $('menuFull').textContent = on ? 'Exit full screen' : 'Full screen';
 }
 
 /* ------------------------------------------------------------------ *
@@ -2303,6 +2345,14 @@ $('restart').addEventListener('click', () => newGame());
 $('toMenu').addEventListener('click', openMenu);
 $('endMenu').addEventListener('click', openMenu);
 $('resume').addEventListener('click', () => { if (settingsOpen) { settingsOpen = false; syncScreens(); } else setPaused(false); });
+$('volume').addEventListener('input', e => setVolume(Number(e.target.value)));
+$('volume').addEventListener('change', () => { audio.unlock(); audio.play('flyby'); });     // Lets the player hear the new volume
+$('full').addEventListener('click', e => { if (e.target.dataset.full) setFull(e.target.dataset.full === 'on'); });
+$('menuFull').addEventListener('click', () => setFull(!fullElement()));
+for (const type of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(type, () => {
+  showFull();
+  if (!fullElement()) setPaused(true);          // Esc leaves full screen, so the game waits
+});
 $('openSettings').addEventListener('click', () => { settingsOpen = true; syncScreens(); });
 $('pause').addEventListener('click', e => { const b = e.target.closest('[data-value]'); if (b) applySetting(b.parentElement.dataset.setting, b.dataset.value); });
 $('pauseBtn').addEventListener('click', () => setPaused(true));
@@ -2386,7 +2436,12 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-setMuted(store.get('muted') === '1');
+{
+  const saved = store.get('volume'), percent = saved === null ? 100 : Number(saved);
+  audio.volume = Number.isFinite(percent) ? clamp(percent, 0, 100) / 100 : 1;
+  audio.setMuted(store.get('muted') === '1' || audio.volume === 0);
+  showSound(); showFull();
+}
 if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
 resize();
 models3d.start();

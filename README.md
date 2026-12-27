@@ -29,6 +29,8 @@ Phones get a stick and three buttons: `Fire`, `Turn` and `Boost`. Tap `Boost` to
 | Graphics | `Low` for phones and older computers, `Medium`, `High`. Phones start on `Low` |
 | Enemies | `Easy`, `Medium`, `Pro`. Stronger enemies give more points |
 | Fire | `Hold`, or `Auto`: fires at targets ahead while you fly |
+| Volume | 0 to 100%. `M` mutes |
+| Full screen | Also on the start screen. Not offered by iPhones |
 | Frame counter | Shows frames per second and the drawing size |
 
 ## Enemies
