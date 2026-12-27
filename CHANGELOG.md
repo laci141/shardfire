@@ -14,3 +14,7 @@
 ### Changed
 - The player ship is 10% larger and fires faster in series. `F` no longer fires.
 - Engine flames come from the two nozzles, are longer and have several colors.
+- Graphics Low draws about 15% more detail.
+
+### Fixed
+- On phones held sideways the score, settings, sound and wave panels no longer cover each other or the touch buttons.

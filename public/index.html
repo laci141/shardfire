@@ -118,7 +118,7 @@ body.touch.playing #touch { display: block; }
 .tbtn.held { background: rgba(255,255,255,.35); }
 #tFire { right: 24px; bottom: 34px; width: 98px; height: 98px; }
 #tFlip { right: 30px; bottom: 150px; width: 66px; height: 66px; }
-#tBoost { right: 118px; bottom: 118px; width: 76px; height: 76px; }
+#tBoost { right: 126px; bottom: 118px; width: 76px; height: 76px; }
 body.playing canvas { cursor: crosshair; }
 body.touch #banner { bottom: auto; top: 25%; }
 body.touch #boss { bottom: auto; top: 172px; }
@@ -130,7 +130,7 @@ body.touch .touchKeys { display: grid; }
   .glass-panel { border-radius: 16px; -webkit-backdrop-filter: blur(11px); backdrop-filter: blur(11px); box-shadow: 0 12px 32px -14px rgba(0,0,0,.7); }
   #status { left: 10px; top: 10px; width: 126px; padding: 7px 8px; }
   .meter { grid-template-columns: 35px 1fr 18px; gap: 4px; font-size: 10px; }
-  #effects { left: 10px; top: 128px; max-width: 150px; }
+  #effects { left: 10px; top: 138px; max-width: 160px; }
   #right { right: 10px; top: 10px; flex-wrap: wrap; justify-content: flex-end; width: 112px; }
   #score { width: 100%; height: 38px; font-size: 22px; padding: 0 8px; }
   .icon { width: 44px; height: 44px; padding: 11px; }
@@ -149,6 +149,27 @@ body.touch .touchKeys { display: grid; }
   h1 { font-size: 60px; } #menu { gap: 10px; align-content: center; }
   .keys { grid-template-columns: repeat(4, auto); font-size: 14px; padding: 10px 14px; gap: 4px 12px; }
   .card { padding: 16px 24px; } .card h2 { font-size: 32px; } .card p { margin-bottom: 8px; } .card dl { gap: 1px 16px; margin-bottom: 12px; }
+}
+/* Phones held sideways: one row of panels along the top, buttons in the corner */
+@media (max-height: 480px) and (orientation: landscape) {
+  #status { left: 10px; top: 10px; width: 126px; padding: 7px 8px; }
+  .meter { grid-template-columns: 35px 1fr 18px; gap: 4px; font-size: 10px; }
+  #right { right: 10px; top: 10px; width: auto; flex-wrap: nowrap; gap: 6px; }
+  #score { width: auto; height: 40px; padding: 0 12px; font-size: 20px; }
+  .icon { width: 44px; height: 40px; padding: 9px 11px; border-radius: 13px; }
+  #wave { right: 10px; top: 56px; padding: 3px 11px; font-size: 13px; border-radius: 11px; }
+  #wave b { display: inline; margin-right: 8px; font-size: 13px; }
+  #boss, body.touch #boss { left: 146px; right: 222px; top: 10px; bottom: auto; width: auto; max-width: 420px; transform: none; padding: 5px 11px 9px; font-size: 13px; }
+  #boss .track { margin-top: 3px; height: 7px; }
+  #effects { left: 10px; top: 77px; max-width: 240px; }
+  #effects span { font-size: 11.5px; padding: 2px 8px; }
+  #banner, body.touch #banner { left: 200px; right: 200px; top: 92px; bottom: auto; font-size: 25px; }
+  #banner small { font-size: 14px; margin-top: 2px; }
+  #fps { left: 14px; bottom: 2px; font-size: 11px; }
+  #stick div { left: 24px; bottom: 22px; width: 112px; height: 112px; }
+  #tFire { right: 20px; bottom: 20px; width: 90px; height: 90px; }
+  #tBoost { right: 120px; bottom: 20px; width: 72px; height: 72px; }
+  #tFlip { right: 92px; bottom: 116px; width: 62px; height: 62px; }
 }
 @media (prefers-reduced-motion: reduce) { .low .track { animation: none; } #banner { transition: none; } }
 </style>
@@ -285,7 +306,7 @@ const LEVELS = {
 
 // pixels: most pixels drawn per frame. lamps: moving lights on hulls. detail: grid step of the ship meshes.
 const GRAPHICS = {
-  low:    { pixels: 0.75e6, dpr: 1.5, lamps: 0, detail: 8, rockLevel: 3, particles: 220, stars: 0.4, clouds: false },
+  low:    { pixels: 1e6,    dpr: 1.73, lamps: 0, detail: 7, rockLevel: 3, particles: 255, stars: 0.5, clouds: false },
   medium: { pixels: 1.8e6,  dpr: 1.5, lamps: 3, detail: 5, rockLevel: 4, particles: 450, stars: 0.8, clouds: true },
   high:   { pixels: 3.2e6,  dpr: 2,   lamps: 6, detail: 4, rockLevel: 4, particles: 700, stars: 1,   clouds: true },
 };
