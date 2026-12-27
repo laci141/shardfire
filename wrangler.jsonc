@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers, static files only: serves public/ as it is, no build and no server code.
+  "$schema": "https://unpkg.com/wrangler@latest/config-schema.json",
+  "name": "shardfire",
+  "compatibility_date": "2026-12-01",
+  // Public address: shardfire.laszlokasa6.workers.dev
+  "workers_dev": true,
+  "assets": { "directory": "./public" },
+  // Needed by `wrangler preview`, which builds every branch other than main. It may stay empty.
+  "previews": {}
+}

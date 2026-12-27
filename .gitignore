@@ -1,0 +1,13 @@
+.claude/
+PROMPT.md
+
+# Secrets
+.env
+.env.*
+
+# Cloudflare
+.wrangler/
+
+node_modules/
+Thumbs.db
+.DS_Store
